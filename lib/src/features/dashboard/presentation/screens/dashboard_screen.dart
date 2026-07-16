@@ -1,77 +1,59 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../widgets/dashboard_tab_view.dart';
+// Importa tu proveedor de Supabase
+import '../../../core/network/supabase_provider.dart';
 
-class DashboardScreen extends StatefulWidget {
+class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
 
   @override
-  State<DashboardScreen> createState() => _DashboardScreenState();
-}
-
-class _DashboardScreenState extends State<DashboardScreen> {
-  int _currentIndex = 0;
-
-  static const _tabs = [
-    DashboardTabView(
-      title: 'Inicio',
-      subtitle: 'Resumen general de tu bienestar y actividad diaria.',
-      icon: Icons.home_outlined,
-    ),
-    DashboardTabView(
-      title: 'Estrés',
-      subtitle: 'Seguimiento visual para tus niveles de estrés.',
-      icon: Icons.spa_outlined,
-    ),
-    DashboardTabView(
-      title: 'Salud',
-      subtitle: 'Indicadores principales de salud en un solo espacio.',
-      icon: Icons.favorite_border,
-    ),
-    DashboardTabView(
-      title: 'Concentración',
-      subtitle: 'Herramientas y métricas para mantener el enfoque.',
-      icon: Icons.psychology_outlined,
-    ),
-    DashboardTabView(
-      title: 'Perfil',
-      subtitle: 'Tu información personal y preferencias de la app.',
-      icon: Icons.person_outline,
-    ),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      body: IndexedStack(index: _currentIndex, children: _tabs),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        type: BottomNavigationBarType.fixed,
-        onTap: (index) {
-          setState(() => _currentIndex = index);
-        },
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            label: 'Inicio',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.spa_outlined),
-            label: 'Estrés',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.favorite_border),
-            label: 'Salud',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.psychology_outlined),
-            label: 'Concentración',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person_outline),
-            label: 'Perfil',
+      appBar: AppBar(
+        title: const Text('SmartLife Hub'),
+        actions: [
+          // Botón en la barra superior para cerrar sesión
+          IconButton(
+            icon: const Icon(Icons.logout),
+            tooltip: 'Cerrar sesión',
+            onPressed: () async {
+              // Llamamos a la función de cerrar sesión de Supabase mediante Riverpod
+              await ref.read(supabaseAuthProvider).signOut();
+              
+              // 💡 NOTA: No necesitas hacer un context.go('/login') aquí.
+              // Como tu AppRouter está escuchando los cambios de sesión,
+              // en cuanto se complete el signOut, el router te redirigirá al Login automáticamente.
+            },
           ),
         ],
+      ),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(Icons.spa, size: 80, color: Colors.teal),
+            const SizedBox(height: 16),
+            const Text(
+              '¡Bienvenido a tu Dashboard! 🎉',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 32),
+            
+            // Alternativa: Un botón grande en el centro de la pantalla
+            ElevatedButton.icon(
+              onPressed: () async {
+                await ref.read(supabaseAuthProvider).signOut();
+              },
+              icon: const Icon(Icons.logout),
+              label: const Text('Cerrar sesión actual'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.redAccent,
+                foregroundColor: Colors.white,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
