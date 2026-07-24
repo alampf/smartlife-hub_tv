@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-// Importa tu proveedor de Supabase
+import '../../../../app/router/app_routes.dart';
+import '../../../core/network/auth_state_provider.dart';
 import '../../../core/network/supabase_provider.dart';
 import '../widgets/dashboard_tab_view.dart';
 
@@ -36,14 +38,21 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
 
     if (confirm == true && mounted) {
+      // 1. Nos aseguramos de resetear el estado de recuperación de contraseña
+      ref.read(isPasswordRecoveryProvider.notifier).setRecovery(false);
+
+      // 2. Cerramos la sesión en Supabase
       await ref.read(supabaseAuthProvider).signOut();
+
+      // 3. Redirigimos explícitamente al Login
+      if (mounted) {
+        context.go(AppRoutes.login);
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    // Definimos las pestañas dinámicamente para poder inyectar código si es necesario,
-    // o simplemente para renderizar el contenido correspondiente.
     final List<Widget> tabs = [
       const DashboardTabView(
         title: 'Inicio',
@@ -65,7 +74,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         subtitle: 'Herramientas y métricas para mantener el enfoque.',
         icon: Icons.psychology_outlined,
       ),
-      // Pestaña de Perfil con el botón de cerrar sesión integrado abajo
+      // Pestaña de Perfil
       Column(
         children: [
           const Expanded(
@@ -82,10 +91,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               icon: const Icon(Icons.logout, color: Colors.redAccent),
               label: const Text(
                 'Cerrar sesión',
-                style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: Colors.redAccent,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(50), // Botón ancho y estilizado
+                minimumSize: const Size.fromHeight(50),
                 side: const BorderSide(color: Colors.redAccent, width: 1.5),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),

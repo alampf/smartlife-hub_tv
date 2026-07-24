@@ -1,57 +1,73 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:smartlife_hub/src/features/core/network/auth_state_provider.dart';
+import 'package:smartlife_hub/src/features/core/network/supabase_provider.dart';
 
-// Importa tus proveedores de Supabase
-import '../../features/core/network/supabase_provider.dart';
-
-// Importa tus pantallas
 import '../../features/auth/presentation/screens/forgot_password_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/onboarding_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
+import '../../features/auth/presentation/screens/reset_password_screen.dart';
 import '../../features/auth/presentation/screens/splash_screen.dart';
+import '../../features/auth/presentation/screens/verify_otp_screen.dart';
 import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'app_routes.dart';
 
-final appRouterProvider = Provider<GoRouter>((ref) {
-  // Escuchamos el estado de autenticación de Supabase de manera reactiva.
-  // Esto hace que cada vez que el usuario se loguee o desloguee, GoRouter re-evalúe la ruta.
-  final authStateAsync = ref.watch(authStateChangesProvider);
+final routerProvider = Provider<GoRouter>((ref) {
+  // Escuchamos los cambios de sesión de Supabase y el estado de recuperación
+  final authState = ref.watch(authStateChangesProvider);
+  final isRecovery = ref.watch(isPasswordRecoveryProvider);
 
   return GoRouter(
-    initialLocation: AppRoutes.root,
+    initialLocation: AppRoutes.login,
+    refreshListenable: ValueNotifier(authState),
     redirect: (context, state) {
-      // Obtenemos la sesión actual de Supabase
-      final session = Supabase.instance.client.auth.currentSession;
-      final isLoggedIn = session != null;
-
-      // Rutas actuales del enrutador
       final currentLoc = state.matchedLocation;
 
-      // Agrupamos las rutas que pertenecen al flujo de autenticación (públicas)
-      final isAuthRoute = currentLoc == AppRoutes.login ||
-          currentLoc == AppRoutes.register ||
-          currentLoc == AppRoutes.forgotPassword;
+      // Obtener la sesión mediante el provider del cliente de Supabase
+      final session = ref.read(supabaseAuthProvider).currentSession;
+      final isLoggedIn = session != null;
 
-      // 1. Manejo del Splash y Onboarding (Flujo inicial)
-      // Si el usuario está en el Splash o en Onboarding, dejamos que la pantalla
-      // decida mediante su propia lógica cuándo navegar al Login o al Dashboard.
-      if (currentLoc == AppRoutes.root || currentLoc == AppRoutes.onboarding) {
+      // 🟢 1. REGLA DE RECUPERACIÓN DE CONTRASEÑA (Alta Prioridad)
+      // Si la bandera está activa y el usuario está en sesión temporal de recovery:
+      if (isRecovery) {
+        if (currentLoc != AppRoutes.resetPassword) {
+          return AppRoutes.resetPassword;
+        }
         return null;
       }
 
-      // 2. Si NO está logueado e intenta ir a una pantalla protegida (como el Dashboard)
+      // Permite la navegación libre dentro de las pantallas previas a validar el OTP
+      final isRecoveryFlowRoute =
+          currentLoc == AppRoutes.forgotPassword ||
+          currentLoc == AppRoutes.verifyOtp;
+
+      if (isRecoveryFlowRoute) {
+        return null;
+      }
+
+      // 2. Pantallas iniciales (Splash u Onboarding)
+      final isSplashOrOnboarding =
+          currentLoc == AppRoutes.root || currentLoc == AppRoutes.onboarding;
+
+      if (isSplashOrOnboarding) {
+        if (isLoggedIn) return AppRoutes.dashboard;
+        return null;
+      }
+
+      // 3. Rutas de Autenticación tradicional (Login y Registro)
+      final isAuthRoute =
+          currentLoc == AppRoutes.login || currentLoc == AppRoutes.register;
+
       if (!isLoggedIn && !isAuthRoute) {
         return AppRoutes.login;
       }
 
-      // 3. Si SÍ está logueado e intenta acceder a pantallas de Auth (Login, Registro, etc.)
       if (isLoggedIn && isAuthRoute) {
         return AppRoutes.dashboard;
       }
 
-      // De lo contrario, continúa la navegación normal
       return null;
     },
     routes: [
@@ -74,6 +90,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.forgotPassword,
         builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.verifyOtp,
+        builder: (context, state) {
+          final email = state.extra as String? ?? '';
+          return VerifyOtpScreen(email: email);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.resetPassword,
+        builder: (context, state) => const ResetPasswordScreen(),
       ),
       GoRoute(
         path: AppRoutes.dashboard,
