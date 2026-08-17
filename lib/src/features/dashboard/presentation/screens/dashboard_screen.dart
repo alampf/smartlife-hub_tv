@@ -6,6 +6,7 @@ import '../../../../app/router/app_routes.dart';
 import '../../../core/network/auth_state_provider.dart';
 import '../../../core/network/supabase_provider.dart';
 import '../widgets/dashboard_tab_view.dart';
+import 'home_dashboard_view.dart'; // 👈 Importamos la vista del inicio
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
@@ -54,11 +55,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final List<Widget> tabs = [
-      const DashboardTabView(
-        title: 'Inicio',
-        subtitle: 'Resumen general de tu bienestar y actividad diaria.',
-        icon: Icons.home_outlined,
-      ),
+      // Pestaña de Inicio (Dashboard de Actividad Diaria)
+      const HomeDashboardView(),
+
       const DashboardTabView(
         title: 'Estrés',
         subtitle: 'Seguimiento visual para tus niveles de estrés.',
@@ -125,22 +124,27 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         items: const [
           BottomNavigationBarItem(
             icon: Icon(Icons.home_outlined),
+            activeIcon: Icon(Icons.home),
             label: 'Inicio',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.spa_outlined),
+            activeIcon: Icon(Icons.spa),
             label: 'Estrés',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.favorite_border),
+            activeIcon: Icon(Icons.favorite),
             label: 'Salud',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.psychology_outlined),
+            activeIcon: Icon(Icons.psychology),
             label: 'Concentración',
           ),
           BottomNavigationBarItem(
             icon: Icon(Icons.person_outline),
+            activeIcon: Icon(Icons.person),
             label: 'Perfil',
           ),
         ],
