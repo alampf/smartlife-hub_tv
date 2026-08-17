@@ -6,7 +6,10 @@ import '../../../../app/router/app_routes.dart';
 import '../../../core/network/auth_state_provider.dart';
 import '../../../core/network/supabase_provider.dart';
 import '../widgets/dashboard_tab_view.dart';
-import 'home_dashboard_view.dart'; // 👈 Importamos la vista del inicio
+import 'focus_dashboard_view.dart'; // 👈 Vista de Concentración
+import 'health_dashboard_view.dart';
+import 'home_dashboard_view.dart'; 
+import 'stress_dashboard_view.dart'; 
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
@@ -58,21 +61,15 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       // Pestaña de Inicio (Dashboard de Actividad Diaria)
       const HomeDashboardView(),
 
-      const DashboardTabView(
-        title: 'Estrés',
-        subtitle: 'Seguimiento visual para tus niveles de estrés.',
-        icon: Icons.spa_outlined,
-      ),
-      const DashboardTabView(
-        title: 'Salud',
-        subtitle: 'Indicadores principales de salud en un solo espacio.',
-        icon: Icons.favorite_border,
-      ),
-      const DashboardTabView(
-        title: 'Concentración',
-        subtitle: 'Herramientas y métricas para mantener el enfoque.',
-        icon: Icons.psychology_outlined,
-      ),
+      // Pestaña de Medidor de Estrés
+      const StressDashboardView(),
+
+      // Pestaña de Salud
+      const HealthDashboardView(),
+
+      // 🟢 Pestaña de Concentración integrada
+      const FocusDashboardView(),
+
       // Pestaña de Perfil
       Column(
         children: [
