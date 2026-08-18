@@ -5,10 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/app_routes.dart';
 import '../../../core/network/auth_state_provider.dart';
 import '../../../core/network/supabase_provider.dart';
-import '../widgets/dashboard_tab_view.dart';
-import 'focus_dashboard_view.dart'; // 👈 Vista de Concentración
+import 'focus_dashboard_view.dart';
 import 'health_dashboard_view.dart';
 import 'home_dashboard_view.dart';
+import 'profile_dashboard.dart';
 import 'stress_dashboard_view.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
@@ -21,7 +21,6 @@ class DashboardScreen extends ConsumerStatefulWidget {
 class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   int _currentIndex = 0;
 
-  // Función para cerrar la sesión de Supabase con confirmación
   Future<void> _logout() async {
     final confirm = await showDialog<bool>(
       context: context,
@@ -44,13 +43,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     );
 
     if (confirm == true && mounted) {
-      // 1. Nos aseguramos de resetear el estado de recuperación de contraseña
       ref.read(isPasswordRecoveryProvider.notifier).setRecovery(false);
-
-      // 2. Cerramos la sesión en Supabase
       await ref.read(supabaseAuthProvider).signOut();
 
-      // 3. Redirigimos explícitamente al Login
       if (mounted) {
         context.go(AppRoutes.login);
       }
@@ -60,54 +55,13 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final List<Widget> tabs = [
-      // Pestaña de Inicio (Dashboard de Actividad Diaria)
       const HomeDashboardView(),
-
-      // Pestaña de Medidor de Estrés
       const StressDashboardView(),
-
-      // Pestaña de Salud
       const HealthDashboardView(),
-
-      // 🟢 Pestaña de Concentración integrada
       const FocusDashboardView(),
 
-      // Pestaña de Perfil
-      Column(
-        children: [
-          const Expanded(
-            child: DashboardTabView(
-              title: 'Perfil',
-              subtitle: 'Tu información personal y preferencias de la app.',
-              icon: Icons.person_outline,
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 24.0,
-              vertical: 32.0,
-            ),
-            child: OutlinedButton.icon(
-              onPressed: _logout,
-              icon: const Icon(Icons.logout, color: Colors.redAccent),
-              label: const Text(
-                'Cerrar sesión',
-                style: TextStyle(
-                  color: Colors.redAccent,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(50),
-                side: const BorderSide(color: Colors.redAccent, width: 1.5),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+      // 🟢 Pestaña de Perfil Integrada
+      ProfileDashboardView(onLogout: _logout),
     ];
 
     return Scaffold(
