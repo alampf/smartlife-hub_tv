@@ -22,7 +22,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-  
+
   bool _isLoading = false;
 
   @override
@@ -41,13 +41,19 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final confirmPassword = _confirmPasswordController.text.trim();
 
     // 1. Validaciones básicas antes de mandar la petición
-    if (name.isEmpty || email.isEmpty || password.isEmpty || confirmPassword.isEmpty) {
+    if (name.isEmpty ||
+        email.isEmpty ||
+        password.isEmpty ||
+        confirmPassword.isEmpty) {
       _showMessage('Por favor, rellena todos los campos.', isError: true);
       return;
     }
 
     if (password.length < 6) {
-      _showMessage('La contraseña debe tener al menos 6 caracteres.', isError: true);
+      _showMessage(
+        'La contraseña debe tener al menos 6 caracteres.',
+        isError: true,
+      );
       return;
     }
 
@@ -65,9 +71,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       await auth.signUp(
         email: email,
         password: password,
-        data: {
-          'display_name': name,
-        },
+        data: {'display_name': name},
       );
 
       // 3. Forzamos el cierre de sesión inmediato de la cuenta recién creada.
@@ -75,15 +79,21 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       await auth.signOut();
 
       if (mounted) {
-        _showMessage('¡Cuenta creada con éxito! Por favor, inicia sesión.', isError: false);
-        
+        _showMessage(
+          '¡Cuenta creada con éxito! Por favor, inicia sesión.',
+          isError: false,
+        );
+
         // 4. Redirigimos manualmente a la pantalla de Login usando GoRouter
         context.go(AppRoutes.login);
       }
     } on AuthException catch (error) {
       _showMessage(error.message, isError: true);
     } catch (error) {
-      _showMessage('Ocurrió un error inesperado al registrarte.', isError: true);
+      _showMessage(
+        'Ocurrió un error inesperado al registrarte.',
+        isError: true,
+      );
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -116,7 +126,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             icon: Icons.person_add_alt_outlined,
           ),
           const SizedBox(height: 32),
-          
+
           // Campo de Nombre
           AuthTextField(
             controller: _nameController,
@@ -124,7 +134,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             icon: Icons.person_outline,
           ),
           const SizedBox(height: 16),
-          
+
           // Campo de Correo electrónico
           AuthTextField(
             controller: _emailController,
@@ -133,7 +143,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             keyboardType: TextInputType.emailAddress,
           ),
           const SizedBox(height: 16),
-          
+
           // Campo de Contraseña
           AuthTextField(
             controller: _passwordController,
@@ -142,7 +152,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             obscureText: true,
           ),
           const SizedBox(height: 16),
-          
+
           // Campo de Confirmar contraseña
           AuthTextField(
             controller: _confirmPasswordController,
@@ -151,16 +161,16 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             obscureText: true,
           ),
           const SizedBox(height: 24),
-          
+
           // Validamos si muestra el botón o un círculo de carga
           _isLoading
               ? const Center(child: CircularProgressIndicator())
               : FilledButton(
-                  onPressed: _handleRegister, 
+                  onPressed: _handleRegister,
                   child: const Text('Registrarme'),
                 ),
           const SizedBox(height: 16),
-          
+
           TextButton(
             onPressed: () => context.go(AppRoutes.login),
             child: const Text('Ya tengo una cuenta'),

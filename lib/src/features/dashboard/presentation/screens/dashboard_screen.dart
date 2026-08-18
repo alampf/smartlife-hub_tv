@@ -8,8 +8,8 @@ import '../../../core/network/supabase_provider.dart';
 import '../widgets/dashboard_tab_view.dart';
 import 'focus_dashboard_view.dart'; // 👈 Vista de Concentración
 import 'health_dashboard_view.dart';
-import 'home_dashboard_view.dart'; 
-import 'stress_dashboard_view.dart'; 
+import 'home_dashboard_view.dart';
+import 'stress_dashboard_view.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
@@ -27,7 +27,9 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Cerrar sesión'),
-        content: const Text('¿Estás seguro de que quieres salir de SmartLife Hub?'),
+        content: const Text(
+          '¿Estás seguro de que quieres salir de SmartLife Hub?',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
@@ -81,7 +83,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 32.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 24.0,
+              vertical: 32.0,
+            ),
             child: OutlinedButton.icon(
               onPressed: _logout,
               icon: const Icon(Icons.logout, color: Colors.redAccent),
@@ -107,10 +112,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
     return Scaffold(
       body: SafeArea(
-        child: IndexedStack(
-          index: _currentIndex,
-          children: tabs,
-        ),
+        child: IndexedStack(index: _currentIndex, children: tabs),
       ),
       bottomNavigationBar: BottomNavigationBar(
         currentIndex: _currentIndex,

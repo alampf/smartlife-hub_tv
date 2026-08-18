@@ -45,11 +45,9 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
 
     try {
       // 1. Validamos el OTP de tipo recovery con Supabase
-      final response = await ref.read(supabaseAuthProvider).verifyOTP(
-            email: widget.email,
-            token: token,
-            type: OtpType.recovery,
-          );
+      final response = await ref
+          .read(supabaseAuthProvider)
+          .verifyOTP(email: widget.email, token: token, type: OtpType.recovery);
 
       if (response.session != null) {
         // 🟢 2. Marcamos en Riverpod que estamos en proceso de recuperación exitoso
@@ -59,7 +57,7 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
 
         if (mounted) {
           _showMessage('Código verificado correctamente.', isError: false);
-          
+
           // 🟢 3. Redirigimos a la pantalla para crear la nueva contraseña
           context.go(AppRoutes.resetPassword);
         }
@@ -105,8 +103,7 @@ class _VerifyOtpScreenState extends ConsumerState<VerifyOtpScreen> {
           children: [
             AuthHeader(
               title: 'Ingresa el código',
-              subtitle:
-                  'Enviamos un código de 8 dígitos a ${widget.email}',
+              subtitle: 'Enviamos un código de 8 dígitos a ${widget.email}',
               icon: Icons.pin_outlined,
             ),
             const SizedBox(height: 32),

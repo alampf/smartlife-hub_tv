@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../app/router/app_routes.dart';
-import '../../../core/network/supabase_provider.dart'; 
+import '../../../core/network/supabase_provider.dart';
 import '../widgets/auth_header.dart';
 import '../widgets/auth_scaffold.dart';
 import '../widgets/auth_text_field.dart';
@@ -45,10 +45,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       final auth = ref.read(supabaseAuthProvider);
 
       // Petición a Supabase para iniciar sesión
-      await auth.signInWithPassword(
-        email: email,
-        password: password,
-      );
+      await auth.signInWithPassword(email: email, password: password);
 
       if (mounted) {
         context.go(AppRoutes.dashboard);
@@ -86,11 +83,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isSuccess = GoRouterState.of(context).uri.queryParameters['success'] == 'true';
+    final isSuccess =
+        GoRouterState.of(context).uri.queryParameters['success'] == 'true';
     if (isSuccess) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
-          _showSuccessMessage('¡Contraseña actualizada con éxito! Por favor inicia sesión de nuevo.');
+          _showSuccessMessage(
+            '¡Contraseña actualizada con éxito! Por favor inicia sesión de nuevo.',
+          );
         }
       });
     }

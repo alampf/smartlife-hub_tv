@@ -40,7 +40,10 @@ class StressDashboardView extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 28.0, horizontal: 20.0),
+              padding: const EdgeInsets.symmetric(
+                vertical: 28.0,
+                horizontal: 20.0,
+              ),
               child: Column(
                 children: [
                   Stack(
@@ -53,7 +56,9 @@ class StressDashboardView extends StatelessWidget {
                           value: stressLevel / 100,
                           strokeWidth: 14,
                           backgroundColor: Colors.grey.shade200,
-                          valueColor: const AlwaysStoppedAnimation<Color>(statusColor),
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            statusColor,
+                          ),
                           strokeCap: StrokeCap.round,
                         ),
                       ),
@@ -80,9 +85,12 @@ class StressDashboardView extends StatelessWidget {
                   ),
                   const SizedBox(height: 20),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
-                      color: statusColor.withOpacity(0.12),
+                      color: statusColor.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
@@ -98,10 +106,7 @@ class StressDashboardView extends StatelessWidget {
                   Text(
                     'Tu nivel está dentro de un rango manejable. Una breve pausa te vendría bien.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Colors.grey.shade600,
-                    ),
+                    style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
                   ),
                 ],
               ),
@@ -138,7 +143,9 @@ class StressDashboardView extends StatelessWidget {
                 'Reduce rápidamente tu frecuencia cardíaca',
                 style: TextStyle(
                   fontSize: 12,
-                  color: theme.colorScheme.onPrimaryContainer.withOpacity(0.8),
+                  color: theme.colorScheme.onPrimaryContainer.withValues(
+                    alpha: 0.8,
+                  ),
                 ),
               ),
               trailing: ElevatedButton(
@@ -204,8 +211,14 @@ class StressDashboardView extends StatelessWidget {
             children: const [
               _TriggerChip(label: 'Carga de trabajo', icon: Icons.work_outline),
               _TriggerChip(label: 'Poco sueño', icon: Icons.bedtime_outlined),
-              _TriggerChip(label: 'Sedentarismo', icon: Icons.event_seat_outlined),
-              _TriggerChip(label: 'Pantalla excesiva', icon: Icons.devices_outlined),
+              _TriggerChip(
+                label: 'Sedentarismo',
+                icon: Icons.event_seat_outlined,
+              ),
+              _TriggerChip(
+                label: 'Pantalla excesiva',
+                icon: Icons.devices_outlined,
+              ),
             ],
           ),
         ],
@@ -220,11 +233,7 @@ class _DayBar extends StatelessWidget {
   final double level; // 0.0 a 1.0
   final Color color;
 
-  const _DayBar({
-    required this.day,
-    required this.level,
-    required this.color,
-  });
+  const _DayBar({required this.day, required this.level, required this.color});
 
   @override
   Widget build(BuildContext context) {
@@ -257,10 +266,7 @@ class _TriggerChip extends StatelessWidget {
   final String label;
   final IconData icon;
 
-  const _TriggerChip({
-    required this.label,
-    required this.icon,
-  });
+  const _TriggerChip({required this.label, required this.icon});
 
   @override
   Widget build(BuildContext context) {
@@ -269,9 +275,7 @@ class _TriggerChip extends StatelessWidget {
       label: Text(label),
       backgroundColor: Colors.grey.shade100,
       side: BorderSide.none,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
     );
   }
 }

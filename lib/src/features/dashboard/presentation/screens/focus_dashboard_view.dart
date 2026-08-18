@@ -55,7 +55,10 @@ class FocusDashboardView extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 32.0, horizontal: 20.0),
+              padding: const EdgeInsets.symmetric(
+                vertical: 32.0,
+                horizontal: 20.0,
+              ),
               child: Column(
                 children: [
                   Stack(
@@ -81,7 +84,7 @@ class FocusDashboardView extends StatelessWidget {
                             timeRemaining,
                             style: theme.textTheme.displayLarge?.copyWith(
                               fontWeight: FontWeight.bold,
-                              letterSpacing: -1,
+                              letterSpacing: 0,
                               color: theme.colorScheme.onSurface,
                             ),
                           ),
@@ -126,7 +129,10 @@ class FocusDashboardView extends StatelessWidget {
                         icon: const Icon(Icons.play_arrow_rounded, size: 28),
                         label: const Text(
                           'Iniciar',
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         style: ElevatedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(
@@ -166,7 +172,7 @@ class FocusDashboardView extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.primary.withOpacity(0.1),
+                      color: theme.colorScheme.primary.withValues(alpha: 0.1),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -276,9 +282,7 @@ class _ModeChip extends StatelessWidget {
       backgroundColor: Colors.grey.shade100,
       showCheckmark: false,
       side: BorderSide.none,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       onSelected: (_) {},
     );
   }

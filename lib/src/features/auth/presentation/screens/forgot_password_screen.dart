@@ -48,18 +48,12 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           isError: false,
         );
         // Navegamos a la pantalla de verificación pasando el correo en la ruta o como extra
-        context.push(
-          AppRoutes.verifyOtp,
-          extra: email,
-        );
+        context.push(AppRoutes.verifyOtp, extra: email);
       }
     } on AuthException catch (error) {
       _showMessage(error.message, isError: true);
     } catch (error) {
-      _showMessage(
-        'Ocurrió un error al enviar el código.',
-        isError: true,
-      );
+      _showMessage('Ocurrió un error al enviar el código.', isError: true);
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -88,8 +82,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         children: [
           const AuthHeader(
             title: 'Recuperar contraseña',
-            subtitle:
-                'Ingresa tu correo y te enviaremos un código',
+            subtitle: 'Ingresa tu correo y te enviaremos un código',
             icon: Icons.mark_email_unread_outlined,
           ),
           const SizedBox(height: 32),

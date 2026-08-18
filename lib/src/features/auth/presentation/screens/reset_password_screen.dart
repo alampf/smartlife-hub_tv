@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:smartlife_hub/main.dart';
 import 'package:smartlife_hub/src/core/utils/toast_helper.dart';
 import 'package:smartlife_hub/src/features/core/network/auth_state_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';

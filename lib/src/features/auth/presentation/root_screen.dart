@@ -4,7 +4,7 @@ import 'package:smartlife_hub/src/features/auth/presentation/screens/login_scree
 import '../../core/network/supabase_provider.dart';
 
 // Importa aquí tu pantalla de Dashboard o la vista principal de la app
-// import '../../dashboard/presentation/dashboard_screen.dart'; 
+// import '../../dashboard/presentation/dashboard_screen.dart';
 
 class RootScreen extends ConsumerWidget {
   const RootScreen({super.key});
@@ -20,7 +20,7 @@ class RootScreen extends ConsumerWidget {
         if (session != null) {
           // 🔓 ¡Usuario autenticado! Retorna la pantalla principal de tu app
           // Reemplaza esto con tu Dashboard real cuando lo tengas listo
-          return const PlaceholderDashboard(); 
+          return const PlaceholderDashboard();
         } else {
           // 🔒 Sin sesión activa. Retorna el Login
           return const LoginScreen();
@@ -28,13 +28,12 @@ class RootScreen extends ConsumerWidget {
       },
       loading: () => const Scaffold(
         body: Center(
-          child: CircularProgressIndicator(), // Pantalla de carga mientras verifica
+          child:
+              CircularProgressIndicator(), // Pantalla de carga mientras verifica
         ),
       ),
       error: (error, stack) => Scaffold(
-        body: Center(
-          child: Text('Error al verificar la sesión: $error'),
-        ),
+        body: Center(child: Text('Error al verificar la sesión: $error')),
       ),
     );
   }

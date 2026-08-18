@@ -16,7 +16,7 @@ class IsPasswordRecoveryNotifier extends Notifier<bool> {
 /// Provider global sin autoDispose
 final isPasswordRecoveryProvider =
     NotifierProvider<IsPasswordRecoveryNotifier, bool>(
-  IsPasswordRecoveryNotifier.new,
-);
+      IsPasswordRecoveryNotifier.new,
+    );
 
 final authSuccessMessageProvider = StateProvider<String?>((ref) => null);
