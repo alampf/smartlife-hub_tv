@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../health/presentation/providers/step_counter_provider.dart';
+import '../../../health/presentation/providers/water_tracker_provider.dart';
 
 class HomeDashboardView extends ConsumerWidget {
   const HomeDashboardView({super.key});
@@ -20,7 +21,7 @@ class HomeDashboardView extends ConsumerWidget {
     // Distancia en tiempo real
     final String currentKm = stepState.kilometersFormatted;
     const double targetKm = 6.0;
-    
+
     // Calorías en tiempo real
     final String currentCalories = stepState.caloriesFormatted;
     const int targetCalories = 500;
@@ -28,6 +29,9 @@ class HomeDashboardView extends ConsumerWidget {
     // Tiempo Activo en tiempo real
     final int currentActiveMinutes = stepState.activeMinutes;
     const int targetActiveMinutes = 60;
+
+    // Conexión con el Provider de agua
+    final waterState = ref.watch(waterTrackerProvider);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20.0),
@@ -214,12 +218,22 @@ class HomeDashboardView extends ConsumerWidget {
                 icon: Icons.timer_outlined,
                 accentColor: Colors.purpleAccent,
               ),
-              const _MetricCard(
+              _MetricCard(
                 title: 'Agua',
-                value: '1.5 L',
-                subtitle: 'Meta: 2.5 L',
+                value: '${waterState.consumedLitersFormatted} L',
+                subtitle: 'Meta: ${waterState.targetLitersFormatted} L (+250ml)',
                 icon: Icons.water_drop_outlined,
                 accentColor: Colors.cyan,
+                onTap: () {
+                  ref.read(waterTrackerProvider.notifier).addWater(amountMl: 250);
+                  ScaffoldMessenger.of(context).clearSnackBars();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('¡+250 ml de agua registrados! 💧'),
+                      duration: Duration(seconds: 1),
+                    ),
+                  );
+                },
               ),
             ],
           ),
@@ -268,6 +282,7 @@ class _MetricCard extends StatelessWidget {
   final String subtitle;
   final IconData icon;
   final Color accentColor;
+  final VoidCallback? onTap;
 
   const _MetricCard({
     required this.title,
@@ -275,6 +290,7 @@ class _MetricCard extends StatelessWidget {
     required this.subtitle,
     required this.icon,
     required this.accentColor,
+    this.onTap,
   });
 
   @override
@@ -282,44 +298,48 @@ class _MetricCard extends StatelessWidget {
     return Card(
       elevation: 1.5,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.grey.shade600,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.grey.shade600,
+                    ),
                   ),
-                ),
-                Icon(icon, color: accentColor, size: 22),
-              ],
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  value,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
+                  Icon(icon, color: accentColor, size: 22),
+                ],
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    value,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
-                ),
-              ],
-            ),
-          ],
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
