@@ -20,6 +20,10 @@ class StepCounterState {
 
   double get kilometers => (steps * 0.762) / 1000;
   String get kilometersFormatted => kilometers.toStringAsFixed(1);
+  
+  double get calories => steps * 0.04;
+  
+  String get caloriesFormatted => calories.toStringAsFixed(0);
 
   StepCounterState copyWith({
     int? steps,

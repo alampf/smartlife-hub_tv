@@ -20,6 +20,10 @@ class HomeDashboardView extends ConsumerWidget {
     // Distancia en tiempo real
     final String currentKm = stepState.kilometersFormatted;
     const double targetKm = 6.0;
+    
+    // Calorías en tiempo real
+    final String currentCalories = stepState.caloriesFormatted;
+    const int targetCalories = 500;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20.0),
@@ -192,10 +196,10 @@ class HomeDashboardView extends ConsumerWidget {
                 icon: Icons.straighten,
                 accentColor: Colors.blueAccent,
               ),
-              const _MetricCard(
+              _MetricCard(
                 title: 'Calorías',
-                value: '385 kcal',
-                subtitle: 'Meta: 500 kcal',
+                value: '$currentCalories kcal',
+                subtitle: 'Meta: $targetCalories kcal',
                 icon: Icons.local_fire_department,
                 accentColor: Colors.orangeAccent,
               ),
