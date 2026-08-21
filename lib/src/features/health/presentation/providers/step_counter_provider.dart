@@ -2,7 +2,6 @@
 
 import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/legacy.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../../../../core/services/pedometer_service.dart';
 
@@ -19,6 +18,9 @@ class StepCounterState {
     this.errorMessage,
   });
 
+  double get kilometers => (steps * 0.762) / 1000;
+  String get kilometersFormatted => kilometers.toStringAsFixed(1);
+
   StepCounterState copyWith({
     int? steps,
     String? pedestrianStatus,
@@ -34,14 +36,25 @@ class StepCounterState {
   }
 }
 
-class StepCounterNotifier extends StateNotifier<StepCounterState> {
-  final PedometerService _pedometerService;
+// Usamos Notifier en lugar de StateNotifier
+class StepCounterNotifier extends Notifier<StepCounterState> {
+  late final PedometerService _pedometerService;
 
-  StepCounterNotifier(this._pedometerService) : super(const StepCounterState()) {
-    activarPodometro();
+  @override
+  StepCounterState build() {
+    _pedometerService = ref.watch(pedometerServiceProvider);
+    
+    // Al destruirse el provider se liberan los streams del servicio
+    ref.onDispose(() {
+      _pedometerService.dispose();
+    });
+
+    // Iniciar verificación
+    Future.microtask(() => activarPodometro());
+
+    return const StepCounterState();
   }
 
-  /// Petición de permisos e inicio de lectura de pasos
   Future<void> activarPodometro() async {
     final status = await Permission.activityRecognition.request();
 
@@ -83,20 +96,12 @@ class StepCounterNotifier extends StateNotifier<StepCounterState> {
       },
     );
   }
-
-  @override
-  void dispose() {
-    _pedometerService.dispose();
-    super.dispose();
-  }
 }
 
 final pedometerServiceProvider = Provider<PedometerService>((ref) {
   return PedometerService();
 });
 
+// Declaración del NotifierProvider actualizado
 final stepCounterProvider =
-    StateNotifierProvider<StepCounterNotifier, StepCounterState>((ref) {
-  final pedometerService = ref.watch(pedometerServiceProvider);
-  return StepCounterNotifier(pedometerService);
-});
+    NotifierProvider<StepCounterNotifier, StepCounterState>(StepCounterNotifier.new);

@@ -17,6 +17,10 @@ class HomeDashboardView extends ConsumerWidget {
     const int targetSteps = 10000;
     final double stepProgress = (currentSteps / targetSteps).clamp(0.0, 1.0);
 
+    // Distancia en tiempo real
+    final String currentKm = stepState.kilometersFormatted;
+    const double targetKm = 6.0;
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20.0),
       child: Column(
@@ -56,7 +60,7 @@ class HomeDashboardView extends ConsumerWidget {
           ),
           const SizedBox(height: 24),
 
-          // Card Principal: Progreso de Pasos del día (Conectado a Riverpod)
+          // Card Principal: Progreso de Pasos del día
           Card(
             elevation: 2,
             shape: RoundedRectangleBorder(
@@ -180,29 +184,29 @@ class HomeDashboardView extends ConsumerWidget {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             childAspectRatio: 1.3,
-            children: const [
+            children: [
               _MetricCard(
                 title: 'Distancia',
-                value: '4.8 km',
-                subtitle: 'Meta: 6.0 km',
+                value: '$currentKm km',
+                subtitle: 'Meta: ${targetKm.toStringAsFixed(1)} km',
                 icon: Icons.straighten,
                 accentColor: Colors.blueAccent,
               ),
-              _MetricCard(
+              const _MetricCard(
                 title: 'Calorías',
                 value: '385 kcal',
                 subtitle: 'Meta: 500 kcal',
                 icon: Icons.local_fire_department,
                 accentColor: Colors.orangeAccent,
               ),
-              _MetricCard(
+              const _MetricCard(
                 title: 'Tiempo Activo',
                 value: '42 min',
                 subtitle: 'Meta: 60 min',
                 icon: Icons.timer_outlined,
                 accentColor: Colors.purpleAccent,
               ),
-              _MetricCard(
+              const _MetricCard(
                 title: 'Agua',
                 value: '1.5 L',
                 subtitle: 'Meta: 2.5 L',
