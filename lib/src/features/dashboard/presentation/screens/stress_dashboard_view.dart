@@ -1,16 +1,70 @@
-import 'package:flutter/material.dart';
+// lib/src/features/dashboard/presentation/screens/stress_dashboard_view.dart
 
-class StressDashboardView extends StatelessWidget {
+import 'dart:async';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../health/presentation/providers/stress_provider.dart';
+
+class StressDashboardView extends ConsumerStatefulWidget {
   const StressDashboardView({super.key});
+
+  @override
+  ConsumerState<StressDashboardView> createState() => _StressDashboardViewState();
+}
+
+class _StressDashboardViewState extends ConsumerState<StressDashboardView> {
+  bool _isBreathing = false;
+  int _breathingSecondsLeft = 120;
+  Timer? _breathingTimer;
+
+  void _startBreathingSession() {
+    setState(() {
+      _isBreathing = true;
+      _breathingSecondsLeft = 120;
+    });
+
+    _breathingTimer?.cancel();
+    _breathingTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_breathingSecondsLeft > 0) {
+        setState(() {
+          _breathingSecondsLeft--;
+        });
+      } else {
+        _stopBreathingSession(completed: true);
+      }
+    });
+  }
+
+  void _stopBreathingSession({bool completed = false}) {
+    _breathingTimer?.cancel();
+    setState(() {
+      _isBreathing = false;
+    });
+
+    if (completed) {
+      ref.read(stressProvider.notifier).reduceStress(15);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('¡Sesión completada! Tu nivel de estrés ha bajado -15 pts 🧘'),
+        ),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _breathingTimer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final stressState = ref.watch(stressProvider);
 
-    // Valores mock de diseño (se conectarán al provider cuando implementes la lógica)
-    const int stressLevel = 42; // Nivel de 0 a 100
-    const String stressStatus = 'Estrés Moderado';
-    const Color statusColor = Colors.orangeAccent;
+    final int stressLevel = stressState.level;
+    final String stressStatus = stressState.status;
+    final Color statusColor = stressState.statusColor;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20.0),
@@ -33,7 +87,7 @@ class StressDashboardView extends StatelessWidget {
           ),
           const SizedBox(height: 24),
 
-          // Card Principal: Indicador Circular de Nivel de Estrés
+          // Card Principal: Indicador Circular
           Card(
             elevation: 2,
             shape: RoundedRectangleBorder(
@@ -56,7 +110,7 @@ class StressDashboardView extends StatelessWidget {
                           value: stressLevel / 100,
                           strokeWidth: 14,
                           backgroundColor: Colors.grey.shade200,
-                          valueColor: const AlwaysStoppedAnimation<Color>(
+                          valueColor: AlwaysStoppedAnimation<Color>(
                             statusColor,
                           ),
                           strokeCap: StrokeCap.round,
@@ -84,7 +138,8 @@ class StressDashboardView extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 20),
-                  Container(
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 8,
@@ -95,7 +150,7 @@ class StressDashboardView extends StatelessWidget {
                     ),
                     child: Text(
                       stressStatus,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: statusColor,
                         fontWeight: FontWeight.bold,
                         fontSize: 15,
@@ -104,7 +159,7 @@ class StressDashboardView extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Tu nivel está dentro de un rango manejable. Una breve pausa te vendría bien.',
+                    stressState.statusMessage,
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
                   ),
@@ -115,7 +170,7 @@ class StressDashboardView extends StatelessWidget {
 
           const SizedBox(height: 24),
 
-          // Botón de Acción Rápida: Ejercicio de Respiración
+          // Card: Respiración Guiada con Timer Reactivo
           Card(
             color: theme.colorScheme.primaryContainer,
             elevation: 0,
@@ -133,14 +188,18 @@ class StressDashboardView extends StatelessWidget {
                 child: const Icon(Icons.air, color: Colors.white, size: 24),
               ),
               title: Text(
-                'Respiración guiada (2 min)',
+                _isBreathing
+                    ? 'Respirando... (${_breathingSecondsLeft}s)'
+                    : 'Respiración guiada (2 min)',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: theme.colorScheme.onPrimaryContainer,
                 ),
               ),
               subtitle: Text(
-                'Reduce rápidamente tu frecuencia cardíaca',
+                _isBreathing
+                    ? 'Inhala profundamente... Exhala despacio'
+                    : 'Reduce rápidamente tu frecuencia cardíaca',
                 style: TextStyle(
                   fontSize: 12,
                   color: theme.colorScheme.onPrimaryContainer.withValues(
@@ -149,22 +208,26 @@ class StressDashboardView extends StatelessWidget {
                 ),
               ),
               trailing: ElevatedButton(
-                onPressed: () {
-                  // Acción a conectar en el futuro
-                },
+                onPressed: _isBreathing
+                    ? () => _stopBreathingSession(completed: false)
+                    : _startBreathingSession,
                 style: ElevatedButton.styleFrom(
+                  backgroundColor: _isBreathing
+                      ? Colors.red.shade400
+                      : theme.colorScheme.primary,
+                  foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-                child: const Text('Iniciar'),
+                child: Text(_isBreathing ? 'Detener' : 'Iniciar'),
               ),
             ),
           ),
 
           const SizedBox(height: 24),
 
-          // Tendencia Semanal (Mockup Visual)
+          // Tendencia Semanal Dinámica
           Text(
             'Tendencia de esta semana',
             style: theme.textTheme.titleMedium?.copyWith(
@@ -182,22 +245,26 @@ class StressDashboardView extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 crossAxisAlignment: CrossAxisAlignment.end,
-                children: const [
-                  _DayBar(day: 'Lun', level: 0.3, color: Colors.green),
-                  _DayBar(day: 'Mar', level: 0.6, color: Colors.orangeAccent),
-                  _DayBar(day: 'Mié', level: 0.8, color: Colors.redAccent),
-                  _DayBar(day: 'Jue', level: 0.4, color: Colors.orangeAccent),
-                  _DayBar(day: 'Vie', level: 0.2, color: Colors.green),
-                  _DayBar(day: 'Sáb', level: 0.1, color: Colors.green),
-                  _DayBar(day: 'Dom', level: 0.3, color: Colors.green),
-                ],
+                children: List.generate(7, (index) {
+                  final days = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+                  final level = stressState.weeklyLevels[index];
+                  final color = level < 0.4
+                      ? Colors.green
+                      : (level < 0.7 ? Colors.orangeAccent : Colors.redAccent);
+
+                  return _DayBar(
+                    day: days[index],
+                    level: level,
+                    color: color,
+                  );
+                }),
               ),
             ),
           ),
 
           const SizedBox(height: 24),
 
-          // Factores Comunes de Estrés
+          // Desencadenantes Interactivos
           Text(
             'Principales desencadenantes',
             style: theme.textTheme.titleMedium?.copyWith(
@@ -208,16 +275,38 @@ class StressDashboardView extends StatelessWidget {
           Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: const [
-              _TriggerChip(label: 'Carga de trabajo', icon: Icons.work_outline),
-              _TriggerChip(label: 'Poco sueño', icon: Icons.bedtime_outlined),
+            children: [
+              _TriggerChip(
+                label: 'Carga de trabajo',
+                icon: Icons.work_outline,
+                isSelected: stressState.activeTriggers.contains('Carga de trabajo'),
+                onTap: () => ref
+                    .read(stressProvider.notifier)
+                    .toggleTrigger('Carga de trabajo'),
+              ),
+              _TriggerChip(
+                label: 'Poco sueño',
+                icon: Icons.bedtime_outlined,
+                isSelected: stressState.activeTriggers.contains('Poco sueño'),
+                onTap: () => ref
+                    .read(stressProvider.notifier)
+                    .toggleTrigger('Poco sueño'),
+              ),
               _TriggerChip(
                 label: 'Sedentarismo',
                 icon: Icons.event_seat_outlined,
+                isSelected: stressState.activeTriggers.contains('Sedentarismo'),
+                onTap: () => ref
+                    .read(stressProvider.notifier)
+                    .toggleTrigger('Sedentarismo'),
               ),
               _TriggerChip(
                 label: 'Pantalla excesiva',
                 icon: Icons.devices_outlined,
+                isSelected: stressState.activeTriggers.contains('Pantalla excesiva'),
+                onTap: () => ref
+                    .read(stressProvider.notifier)
+                    .toggleTrigger('Pantalla excesiva'),
               ),
             ],
           ),
@@ -227,19 +316,23 @@ class StressDashboardView extends StatelessWidget {
   }
 }
 
-/// Widget auxiliar para las barras del historial semanal
 class _DayBar extends StatelessWidget {
   final String day;
-  final double level; // 0.0 a 1.0
+  final double level;
   final Color color;
 
-  const _DayBar({required this.day, required this.level, required this.color});
+  const _DayBar({
+    required this.day,
+    required this.level,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Container(
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
           height: 80 * level,
           width: 12,
           decoration: BoxDecoration(
@@ -261,21 +354,43 @@ class _DayBar extends StatelessWidget {
   }
 }
 
-/// Widget auxiliar para los chips de desencadenantes
 class _TriggerChip extends StatelessWidget {
   final String label;
   final IconData icon;
+  final bool isSelected;
+  final VoidCallback onTap;
 
-  const _TriggerChip({required this.label, required this.icon});
+  const _TriggerChip({
+    required this.label,
+    required this.icon,
+    required this.isSelected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Chip(
-      avatar: Icon(icon, size: 18, color: Colors.grey.shade700),
-      label: Text(label),
+    final theme = Theme.of(context);
+
+    return FilterChip(
+      selected: isSelected,
+      showCheckmark: false,
+      avatar: Icon(
+        icon,
+        size: 18,
+        color: isSelected ? Colors.white : Colors.grey.shade700,
+      ),
+      label: Text(
+        label,
+        style: TextStyle(
+          color: isSelected ? Colors.white : Colors.grey.shade800,
+          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+        ),
+      ),
+      selectedColor: theme.colorScheme.primary,
       backgroundColor: Colors.grey.shade100,
       side: BorderSide.none,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      onSelected: (_) => onTap(),
     );
   }
 }
