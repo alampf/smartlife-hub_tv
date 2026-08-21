@@ -24,6 +24,9 @@ class StepCounterState {
   double get calories => steps * 0.04;
   
   String get caloriesFormatted => calories.toStringAsFixed(0);
+  
+  // En tu StepCounterState o en el StepCounterNotifier
+  int get activeMinutes => (steps / 100).floor(); // 100 pasos ≈ 1 minuto activo
 
   StepCounterState copyWith({
     int? steps,

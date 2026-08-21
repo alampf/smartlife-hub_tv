@@ -25,6 +25,10 @@ class HomeDashboardView extends ConsumerWidget {
     final String currentCalories = stepState.caloriesFormatted;
     const int targetCalories = 500;
 
+    // Tiempo Activo en tiempo real
+    final int currentActiveMinutes = stepState.activeMinutes;
+    const int targetActiveMinutes = 60;
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20.0),
       child: Column(
@@ -203,10 +207,10 @@ class HomeDashboardView extends ConsumerWidget {
                 icon: Icons.local_fire_department,
                 accentColor: Colors.orangeAccent,
               ),
-              const _MetricCard(
+              _MetricCard(
                 title: 'Tiempo Activo',
-                value: '42 min',
-                subtitle: 'Meta: 60 min',
+                value: '$currentActiveMinutes min',
+                subtitle: 'Meta: $targetActiveMinutes min',
                 icon: Icons.timer_outlined,
                 accentColor: Colors.purpleAccent,
               ),
