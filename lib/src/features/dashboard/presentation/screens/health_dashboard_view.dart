@@ -1,11 +1,177 @@
-import 'package:flutter/material.dart';
+// lib/src/features/dashboard/presentation/screens/health_dashboard_view.dart
 
-class HealthDashboardView extends StatelessWidget {
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../health/presentation/providers/health_provider.dart';
+
+class HealthDashboardView extends ConsumerWidget {
   const HealthDashboardView({super.key});
 
+  void _showAddMeasurementDialog(BuildContext context, WidgetRef ref) {
+    final state = ref.read(healthProvider);
+    final hrController = TextEditingController(text: '${state.heartRate}');
+    final bpController = TextEditingController(text: state.bloodPressure);
+    final spo2Controller = TextEditingController(text: '${state.spo2}');
+    final glucoseController = TextEditingController(text: '${state.glucose}');
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return Padding(
+          padding: EdgeInsets.only(
+            top: 20,
+            left: 20,
+            right: 20,
+            bottom: MediaQuery.of(ctx).viewInsets.bottom + 20,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Registrar Nueva Toma',
+                style: Theme.of(ctx).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: hrController,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Ritmo (LPM)',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TextField(
+                      controller: bpController,
+                      decoration: const InputDecoration(
+                        labelText: 'Presión (mmHg)',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: spo2Controller,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'SpO2 (%)',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TextField(
+                      controller: glucoseController,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Glucosa (mg/dL)',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton(
+                  onPressed: () {
+                    ref.read(healthProvider.notifier).addManualMeasurement(
+                          heartRate: int.tryParse(hrController.text),
+                          bloodPressure: bpController.text,
+                          spo2: int.tryParse(spo2Controller.text),
+                          glucose: int.tryParse(glucoseController.text),
+                        );
+                    Navigator.pop(ctx);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Toma registrada correctamente')),
+                    );
+                  },
+                  child: const Text('Guardar Registro'),
+                ),
+              )
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  void _showHistoryModal(BuildContext context, HealthMetricsState healthState) {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) {
+        return Padding(
+          padding: const EdgeInsets.all(20.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Historial de Biométricos',
+                style: Theme.of(ctx).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+              ),
+              const SizedBox(height: 16),
+              ListTile(
+                leading: const Icon(Icons.favorite, color: Colors.redAccent),
+                title: const Text('Frecuencia Cardíaca'),
+                subtitle: Text('Último: ${healthState.lastMeasurementFormatted}'),
+                trailing: Text(
+                  '${healthState.heartRate} LPM',
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.speed_rounded, color: Colors.deepOrange),
+                title: const Text('Presión Arterial'),
+                trailing: Text(
+                  healthState.bloodPressure,
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.bloodtype_outlined, color: Colors.pinkAccent),
+                title: const Text('Glucosa'),
+                trailing: Text(
+                  '${healthState.glucose} mg/dL',
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final healthState = ref.watch(healthProvider);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20.0),
@@ -65,19 +231,20 @@ class HealthDashboardView extends StatelessWidget {
                           ),
                         ],
                       ),
-                      Container(
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 10,
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.green.shade50,
+                          color: healthState.heartRateStatusColor.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Text(
-                          'Normal',
+                        child: Text(
+                          healthState.heartRateStatus,
                           style: TextStyle(
-                            color: Colors.green,
+                            color: healthState.heartRateStatusColor,
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
                           ),
@@ -91,7 +258,7 @@ class HealthDashboardView extends StatelessWidget {
                     textBaseline: TextBaseline.alphabetic,
                     children: [
                       Text(
-                        '72',
+                        '${healthState.heartRate}',
                         style: theme.textTheme.displayMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: theme.colorScheme.onSurface,
@@ -118,7 +285,7 @@ class HealthDashboardView extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        'Última medición: Hace 15 min',
+                        'Última medición: ${healthState.lastMeasurementFormatted}',
                         style: TextStyle(
                           fontSize: 12,
                           color: Colors.grey.shade600,
@@ -141,10 +308,10 @@ class HealthDashboardView extends StatelessWidget {
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             childAspectRatio: 1.15,
-            children: const [
+            children: [
               _HealthTile(
                 title: 'Presión Arterial',
-                value: '120/80',
+                value: healthState.bloodPressure,
                 unit: 'mmHg',
                 status: 'Óptima',
                 icon: Icons.speed_rounded,
@@ -152,7 +319,7 @@ class HealthDashboardView extends StatelessWidget {
               ),
               _HealthTile(
                 title: 'Oxígeno (SpO2)',
-                value: '98%',
+                value: '${healthState.spo2}%',
                 unit: 'en sangre',
                 status: 'Excelente',
                 icon: Icons.air_rounded,
@@ -160,7 +327,7 @@ class HealthDashboardView extends StatelessWidget {
               ),
               _HealthTile(
                 title: 'Sueño Anoche',
-                value: '7h 45m',
+                value: healthState.sleepDuration,
                 unit: '85% calidad',
                 status: 'Reparador',
                 icon: Icons.nightlight_round,
@@ -168,7 +335,7 @@ class HealthDashboardView extends StatelessWidget {
               ),
               _HealthTile(
                 title: 'Glucosa',
-                value: '92',
+                value: '${healthState.glucose}',
                 unit: 'mg/dL (ayunas)',
                 status: 'Normal',
                 icon: Icons.bloodtype_outlined,
@@ -191,7 +358,7 @@ class HealthDashboardView extends StatelessWidget {
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () {},
+                  onPressed: () => _showAddMeasurementDialog(context, ref),
                   icon: const Icon(Icons.add, size: 18),
                   label: const Text('Añadir toma'),
                   style: OutlinedButton.styleFrom(
@@ -205,7 +372,7 @@ class HealthDashboardView extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: OutlinedButton.icon(
-                  onPressed: () {},
+                  onPressed: () => _showHistoryModal(context, healthState),
                   icon: const Icon(Icons.show_chart, size: 18),
                   label: const Text('Ver historial'),
                   style: OutlinedButton.styleFrom(
@@ -224,7 +391,6 @@ class HealthDashboardView extends StatelessWidget {
   }
 }
 
-/// Widget auxiliar para los cuadrantes de salud
 class _HealthTile extends StatelessWidget {
   final String title;
   final String value;
