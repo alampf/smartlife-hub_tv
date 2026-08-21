@@ -1,14 +1,19 @@
-import 'package:flutter/material.dart';
+// lib/src/features/dashboard/presentation/screens/home_dashboard_view.dart
 
-class HomeDashboardView extends StatelessWidget {
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../health/presentation/providers/step_counter_provider.dart';
+
+class HomeDashboardView extends ConsumerWidget {
   const HomeDashboardView({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
 
-    // Valores mock de ejemplo (se pueden conectar a un Provider en el futuro)
-    const int currentSteps = 6420;
+    // Conexión con el Provider de pasos en tiempo real
+    final stepState = ref.watch(stepCounterProvider);
+    final int currentSteps = stepState.steps;
     const int targetSteps = 10000;
     final double stepProgress = (currentSteps / targetSteps).clamp(0.0, 1.0);
 
@@ -51,7 +56,7 @@ class HomeDashboardView extends StatelessWidget {
           ),
           const SizedBox(height: 24),
 
-          // Card Principal: Progreso de Pasos del día
+          // Card Principal: Progreso de Pasos del día (Conectado a Riverpod)
           Card(
             elevation: 2,
             shape: RoundedRectangleBorder(
@@ -80,50 +85,86 @@ class HomeDashboardView extends StatelessWidget {
                           ),
                         ],
                       ),
-                      Text(
-                        '${(stepProgress * 100).toInt()}% de la meta',
-                        style: TextStyle(
-                          color: theme.colorScheme.primary,
-                          fontWeight: FontWeight.w600,
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          stepState.pedestrianStatus.toUpperCase(),
+                          style: TextStyle(
+                            color: theme.colorScheme.primary,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 20),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Text(
-                        '$currentSteps',
-                        style: theme.textTheme.displaySmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: theme.colorScheme.onSurface,
+
+                  // Si no hay permisos concedidos, muestra botón para activar
+                  if (!stepState.isPermissionGranted) ...[
+                    const Text(
+                      'Concede permiso de actividad para contar tus pasos.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 13, color: Colors.grey),
+                    ),
+                    const SizedBox(height: 12),
+                    ElevatedButton.icon(
+                      onPressed: () {
+                        ref.read(stepCounterProvider.notifier).activarPodometro();
+                      },
+                      icon: const Icon(Icons.security, size: 18),
+                      label: const Text('Activar Podómetro'),
+                    ),
+                  ] else ...[
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Text(
+                          '$currentSteps',
+                          style: theme.textTheme.displaySmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: theme.colorScheme.onSurface,
+                          ),
                         ),
-                      ),
-                      Text(
-                        '/ $targetSteps pasos',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: Colors.grey.shade600,
+                        Text(
+                          '/ $targetSteps pasos (${(stepProgress * 100).toInt()}%)',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            color: Colors.grey.shade600,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: LinearProgressIndicator(
-                      value: stepProgress,
-                      minHeight: 12,
-                      backgroundColor: theme.colorScheme.primary.withValues(
-                        alpha: 0.15,
-                      ),
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        theme.colorScheme.primary,
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: LinearProgressIndicator(
+                        value: stepProgress,
+                        minHeight: 12,
+                        backgroundColor:
+                            theme.colorScheme.primary.withValues(alpha: 0.15),
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          theme.colorScheme.primary,
+                        ),
                       ),
                     ),
-                  ),
+                  ],
+
+                  if (stepState.errorMessage != null) ...[
+                    const SizedBox(height: 10),
+                    Text(
+                      stepState.errorMessage!,
+                      style: const TextStyle(color: Colors.red, fontSize: 11),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -173,7 +214,7 @@ class HomeDashboardView extends StatelessWidget {
 
           const SizedBox(height: 24),
 
-          // Sección de métricas extra (Sueño y Estado de ánimo)
+          // Sección de métricas extra
           Text(
             'Estado General',
             style: theme.textTheme.titleMedium?.copyWith(
@@ -209,7 +250,6 @@ class HomeDashboardView extends StatelessWidget {
   }
 }
 
-/// Widget auxiliar para renderizar las tarjetas del Grid de métricas
 class _MetricCard extends StatelessWidget {
   final String title;
   final String value;
