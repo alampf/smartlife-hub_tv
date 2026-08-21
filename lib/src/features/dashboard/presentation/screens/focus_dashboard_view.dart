@@ -1,17 +1,112 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 
-class FocusDashboardView extends StatelessWidget {
+enum FocusMode {
+  work('Enfoque', 'Modo Trabajo', 25 * 60, Icons.psychology),
+  shortBreak('Pausa corta', 'Descanso Corto', 5 * 60, Icons.coffee),
+  longBreak('Pausa larga', 'Descanso Largo', 15 * 60, Icons.king_bed);
+
+  final String label;
+  final String description;
+  final int durationInSeconds;
+  final IconData icon;
+
+  const FocusMode(this.label, this.description, this.durationInSeconds, this.icon);
+}
+
+class FocusDashboardView extends StatefulWidget {
   const FocusDashboardView({super.key});
+
+  @override
+  State<FocusDashboardView> createState() => _FocusDashboardViewState();
+}
+
+class _FocusDashboardViewState extends State<FocusDashboardView> {
+  FocusMode _currentMode = FocusMode.work;
+  late int _remainingSeconds;
+  Timer? _timer;
+  bool _isRunning = false;
+
+  int _sessionsCompleted = 3;
+  final int _dailyGoal = 6;
+
+  @override
+  void initState() {
+    super.initState();
+    _remainingSeconds = _currentMode.durationInSeconds;
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _startTimer() {
+    if (_isRunning) return;
+
+    setState(() => _isRunning = true);
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_remainingSeconds > 0) {
+        setState(() => _remainingSeconds--);
+      } else {
+        _onTimerComplete();
+      }
+    });
+  }
+
+  void _pauseTimer() {
+    _timer?.cancel();
+    setState(() => _isRunning = false);
+  }
+
+  void _resetTimer() {
+    _timer?.cancel();
+    setState(() {
+      _isRunning = false;
+      _remainingSeconds = _currentMode.durationInSeconds;
+    });
+  }
+
+  void _switchMode(FocusMode mode) {
+    if (_currentMode == mode) return;
+    _timer?.cancel();
+    setState(() {
+      _currentMode = mode;
+      _isRunning = false;
+      _remainingSeconds = mode.durationInSeconds;
+    });
+  }
+
+  void _onTimerComplete() {
+    _timer?.cancel();
+    setState(() {
+      _isRunning = false;
+      if (_currentMode == FocusMode.work) {
+        _sessionsCompleted++;
+      }
+      _remainingSeconds = _currentMode.durationInSeconds;
+    });
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text('¡Tiempo de ${_currentMode.label} completado!'),
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  String get _formattedTime {
+    final minutes = (_remainingSeconds ~/ 60).toString().padLeft(2, '0');
+    final seconds = (_remainingSeconds % 60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
+  }
+
+  double get _progress => _remainingSeconds / _currentMode.durationInSeconds;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-
-    // Valores mock de diseño
-    const String timeRemaining = '25:00';
-    const double progress = 1.0; // Progress status (1.0 = 100%)
-    const int sessionsCompleted = 3;
-    const int dailyGoal = 6;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20.0),
@@ -37,13 +132,18 @@ class FocusDashboardView extends StatelessWidget {
           // Selector de modo
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _ModeChip(label: 'Enfoque', isSelected: true, theme: theme),
-              const SizedBox(width: 8),
-              _ModeChip(label: 'Pausa corta', isSelected: false, theme: theme),
-              const SizedBox(width: 8),
-              _ModeChip(label: 'Pausa larga', isSelected: false, theme: theme),
-            ],
+            children: FocusMode.values.map((mode) {
+              final isSelected = _currentMode == mode;
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                child: _ModeChip(
+                  label: mode.label,
+                  isSelected: isSelected,
+                  theme: theme,
+                  onSelected: () => _switchMode(mode),
+                ),
+              );
+            }).toList(),
           ),
 
           const SizedBox(height: 24),
@@ -68,7 +168,7 @@ class FocusDashboardView extends StatelessWidget {
                         width: 200,
                         height: 200,
                         child: CircularProgressIndicator(
-                          value: progress,
+                          value: _progress,
                           strokeWidth: 12,
                           backgroundColor: Colors.indigo.shade50,
                           valueColor: AlwaysStoppedAnimation<Color>(
@@ -81,7 +181,7 @@ class FocusDashboardView extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
-                            timeRemaining,
+                            _formattedTime,
                             style: theme.textTheme.displayLarge?.copyWith(
                               fontWeight: FontWeight.bold,
                               letterSpacing: 0,
@@ -93,13 +193,13 @@ class FocusDashboardView extends StatelessWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                Icons.psychology,
+                                _currentMode.icon,
                                 size: 16,
                                 color: Colors.grey.shade500,
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                'Modo Trabajo',
+                                _currentMode.description,
                                 style: TextStyle(
                                   color: Colors.grey.shade600,
                                   fontSize: 13,
@@ -119,17 +219,20 @@ class FocusDashboardView extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       IconButton.filledTonal(
-                        onPressed: () {},
+                        onPressed: _resetTimer,
                         icon: const Icon(Icons.refresh),
                         iconSize: 24,
                       ),
                       const SizedBox(width: 16),
                       ElevatedButton.icon(
-                        onPressed: () {},
-                        icon: const Icon(Icons.play_arrow_rounded, size: 28),
-                        label: const Text(
-                          'Iniciar',
-                          style: TextStyle(
+                        onPressed: _isRunning ? _pauseTimer : _startTimer,
+                        icon: Icon(
+                          _isRunning ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                          size: 28,
+                        ),
+                        label: Text(
+                          _isRunning ? 'Pausar' : 'Iniciar',
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                           ),
@@ -146,7 +249,7 @@ class FocusDashboardView extends StatelessWidget {
                       ),
                       const SizedBox(width: 16),
                       IconButton.filledTonal(
-                        onPressed: () {},
+                        onPressed: _onTimerComplete,
                         icon: const Icon(Icons.skip_next),
                         iconSize: 24,
                       ),
@@ -194,7 +297,7 @@ class FocusDashboardView extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          '$sessionsCompleted de $dailyGoal bloques completados',
+                          '$_sessionsCompleted de $_dailyGoal bloques completados',
                           style: TextStyle(
                             fontSize: 13,
                             color: Colors.grey.shade600,
@@ -202,7 +305,7 @@ class FocusDashboardView extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         LinearProgressIndicator(
-                          value: sessionsCompleted / dailyGoal,
+                          value: (_sessionsCompleted / _dailyGoal).clamp(0.0, 1.0),
                           backgroundColor: Colors.grey.shade200,
                           borderRadius: BorderRadius.circular(4),
                           minHeight: 6,
@@ -257,16 +360,17 @@ class FocusDashboardView extends StatelessWidget {
   }
 }
 
-/// Selector auxiliar para las modalidades de temporizador
 class _ModeChip extends StatelessWidget {
   final String label;
   final bool isSelected;
   final ThemeData theme;
+  final VoidCallback onSelected;
 
   const _ModeChip({
     required this.label,
     required this.isSelected,
     required this.theme,
+    required this.onSelected,
   });
 
   @override
@@ -283,7 +387,7 @@ class _ModeChip extends StatelessWidget {
       showCheckmark: false,
       side: BorderSide.none,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      onSelected: (_) {},
+      onSelected: (_) => onSelected(),
     );
   }
 }
