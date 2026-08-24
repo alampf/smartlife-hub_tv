@@ -319,41 +319,6 @@ class _FocusDashboardViewState extends State<FocusDashboardView> {
           ),
 
           const SizedBox(height: 24),
-
-          // Tarea Objetivo Actual
-          Text(
-            'Enfoque de la sesión',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Card(
-            elevation: 0,
-            color: Colors.grey.shade100,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 8,
-              ),
-              leading: Icon(
-                Icons.radio_button_unchecked,
-                color: theme.colorScheme.primary,
-              ),
-              title: const Text(
-                'Desarrollar componentes de UI para el Dashboard',
-                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-              ),
-              subtitle: const Text('SmartLife Hub • Proyecto principal'),
-              trailing: IconButton(
-                icon: const Icon(Icons.edit_outlined, size: 20),
-                onPressed: () {},
-              ),
-            ),
-          ),
         ],
       ),
     );
