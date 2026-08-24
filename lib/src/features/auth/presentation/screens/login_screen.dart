@@ -5,7 +5,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../core/network/supabase_provider.dart';
-import '../widgets/auth_header.dart';
 import '../widgets/auth_scaffold.dart';
 import '../widgets/auth_text_field.dart';
 
@@ -21,6 +20,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _isLoading = false;
+
+  // Estado para controlar la visibilidad de la contraseña
+  bool _obscurePassword = true;
 
   @override
   void dispose() {
@@ -100,11 +102,35 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const AuthHeader(
-            title: 'Bienvenido de nuevo',
-            subtitle: 'Accede a SmartLife Hub con tu correo y contraseña.',
+          // Logo de la aplicación
+          Center(
+            child: Image.asset(
+              'assets/images/app_icon.png',
+              height: 90,
+              fit: BoxFit.contain,
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          // Título y subtítulo limpios (sin el icono de AuthHeader)
+          Text(
+            'Bienvenido de nuevo',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Accede a SmartLife Hub con tu correo y contraseña.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Colors.grey[600],
+                ),
           ),
           const SizedBox(height: 32),
+
+          // Campo Correo electrónico
           AuthTextField(
             controller: _emailController,
             label: 'Correo electrónico',
@@ -112,13 +138,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             keyboardType: TextInputType.emailAddress,
           ),
           const SizedBox(height: 16),
+
+          // Campo Contraseña con toggle de visibilidad
           AuthTextField(
             controller: _passwordController,
             label: 'Contraseña',
             icon: Icons.lock_outline,
-            obscureText: true,
+            obscureText: _obscurePassword,
+            suffixIcon: IconButton(
+              icon: Icon(
+                _obscurePassword
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
+              ),
+              onPressed: () {
+                setState(() {
+                  _obscurePassword = !_obscurePassword;
+                });
+              },
+            ),
           ),
           const SizedBox(height: 8),
+
           Align(
             alignment: Alignment.centerRight,
             child: TextButton(
@@ -127,6 +168,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             ),
           ),
           const SizedBox(height: 16),
+
           _isLoading
               ? const Center(child: CircularProgressIndicator())
               : FilledButton(
@@ -134,6 +176,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   child: const Text('Iniciar sesión'),
                 ),
           const SizedBox(height: 16),
+
           TextButton(
             onPressed: () => context.go(AppRoutes.register),
             child: const Text('Crear una cuenta'),

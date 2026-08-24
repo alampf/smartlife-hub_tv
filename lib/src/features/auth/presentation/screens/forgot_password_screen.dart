@@ -5,7 +5,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../app/router/app_routes.dart';
 import '../../../core/network/supabase_provider.dart';
-import '../widgets/auth_header.dart';
 import '../widgets/auth_scaffold.dart';
 import '../widgets/auth_text_field.dart';
 
@@ -80,12 +79,34 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const AuthHeader(
-            title: 'Recuperar contraseña',
-            subtitle: 'Ingresa tu correo y te enviaremos un código',
-            icon: Icons.mark_email_unread_outlined,
+          // Logo de la aplicación
+          Center(
+            child: Image.asset(
+              'assets/images/app_icon.png',
+              height: 90,
+              fit: BoxFit.contain,
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          // Título y subtítulo limpios (sin el icono de AuthHeader)
+          Text(
+            'Recuperar contraseña',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Ingresa tu correo y te enviaremos un código',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Colors.grey[600],
+                ),
           ),
           const SizedBox(height: 32),
+
           AuthTextField(
             controller: _emailController,
             label: 'Correo electrónico',
@@ -93,6 +114,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
             keyboardType: TextInputType.emailAddress,
           ),
           const SizedBox(height: 24),
+
           _isLoading
               ? const Center(child: CircularProgressIndicator())
               : FilledButton(
@@ -100,6 +122,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   child: const Text('Enviar código'),
                 ),
           const SizedBox(height: 16),
+
           TextButton(
             onPressed: () => context.go(AppRoutes.login),
             child: const Text('Volver a iniciar sesión'),
