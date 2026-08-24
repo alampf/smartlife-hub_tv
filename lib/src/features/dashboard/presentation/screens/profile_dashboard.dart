@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:smartlife_hub/src/app/theme/theme_mode_provider.dart';
+
 import '../../../core/network/supabase_provider.dart';
 
 class ProfileDashboardView extends ConsumerWidget {
@@ -9,14 +11,21 @@ class ProfileDashboardView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Obtenemos los datos del usuario actual desde Supabase
+    // Datos del usuario desde Supabase
     final user = ref.watch(supabaseAuthProvider).currentUser;
     final userEmail = user?.email ?? 'Usuario';
     final userMetadata = user?.userMetadata;
     final fullName =
         userMetadata?['full_name'] as String? ??
         userMetadata?['name'] as String? ??
-        'Usuario SmartLife';
+        'Alan Patlani';
+
+    // Estado del tema actual desde themeModeProvider
+    final currentThemeMode = ref.watch(themeModeProvider);
+    final systemBrightness = MediaQuery.of(context).platformBrightness;
+
+    final isDarkMode = currentThemeMode == ThemeMode.dark ||
+        (currentThemeMode == ThemeMode.system && systemBrightness == Brightness.dark);
 
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
@@ -24,7 +33,7 @@ class ProfileDashboardView extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header / Título de la sección
+          // Header
           Text(
             'Perfil',
             style: Theme.of(
@@ -40,7 +49,7 @@ class ProfileDashboardView extends ConsumerWidget {
           ),
           const SizedBox(height: 24),
 
-          // Targeta de Información de Usuario / Avatar
+          // Tarjeta de Usuario
           Card(
             elevation: 2,
             shape: RoundedRectangleBorder(
@@ -54,13 +63,13 @@ class ProfileDashboardView extends ConsumerWidget {
                     radius: 32,
                     backgroundColor: Theme.of(
                       context,
-                    ).primaryColor.withOpacity(0.1),
+                    ).colorScheme.primary.withOpacity(0.1),
                     child: Text(
                       fullName.isNotEmpty ? fullName[0].toUpperCase() : 'U',
                       style: TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.bold,
-                        color: Theme.of(context).primaryColor,
+                        color: Theme.of(context).colorScheme.primary,
                       ),
                     ),
                   ),
@@ -93,9 +102,7 @@ class ProfileDashboardView extends ConsumerWidget {
                   ),
                   IconButton(
                     icon: const Icon(Icons.edit_outlined),
-                    onPressed: () {
-                      // TODO: Implementar edición de perfil
-                    },
+                    onPressed: () {},
                   ),
                 ],
               ),
@@ -104,8 +111,8 @@ class ProfileDashboardView extends ConsumerWidget {
 
           const SizedBox(height: 24),
 
-          // Sección: Configuración de la Cuenta
-          _SectionTitle(title: 'Cuenta'),
+          // Sección: Cuenta
+          const _SectionTitle(title: 'Cuenta'),
           const SizedBox(height: 8),
           _ProfileOptionTile(
             icon: Icons.person_outline,
@@ -123,7 +130,7 @@ class ProfileDashboardView extends ConsumerWidget {
           const SizedBox(height: 20),
 
           // Sección: Preferencias de la App
-          _SectionTitle(title: 'Preferencias'),
+          const _SectionTitle(title: 'Preferencias'),
           const SizedBox(height: 8),
           _ProfileOptionTile(
             icon: Icons.notifications_outlined,
@@ -131,17 +138,42 @@ class ProfileDashboardView extends ConsumerWidget {
             subtitle: 'Recordatorios de salud y concentración',
             onTap: () {},
           ),
-          _ProfileOptionTile(
-            icon: Icons.palette_outlined,
-            title: 'Apariencia',
-            subtitle: 'Tema claro / oscuro',
-            onTap: () {},
+
+          // Switch interactivo para cambiar Tema
+          Card(
+            elevation: 0,
+            margin: const EdgeInsets.only(bottom: 8.0),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(
+                color: Theme.of(context).colorScheme.outline.withOpacity(0.2),
+              ),
+            ),
+            child: SwitchListTile(
+              value: isDarkMode,
+              onChanged: (bool value) {
+                final newMode = value ? ThemeMode.dark : ThemeMode.light;
+                ref.read(themeModeProvider.notifier).setThemeMode(newMode);
+              },
+              secondary: Icon(
+                isDarkMode ? Icons.dark_mode_outlined : Icons.light_mode_outlined,
+                color: Theme.of(context).colorScheme.primary,
+              ),
+              title: const Text(
+                'Apariencia',
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+              ),
+              subtitle: Text(
+                isDarkMode ? 'Modo Oscuro' : 'Modo Claro',
+                style: const TextStyle(fontSize: 12),
+              ),
+            ),
           ),
 
           const SizedBox(height: 20),
 
           // Sección: Soporte
-          _SectionTitle(title: 'Soporte e Información'),
+          const _SectionTitle(title: 'Soporte e Información'),
           const SizedBox(height: 8),
           _ProfileOptionTile(
             icon: Icons.help_outline,
@@ -157,7 +189,7 @@ class ProfileDashboardView extends ConsumerWidget {
 
           const SizedBox(height: 32),
 
-          // Botón de Cerrar Sesión
+          // Botón Cerrar Sesión
           OutlinedButton.icon(
             onPressed: onLogout,
             icon: const Icon(Icons.logout, color: Colors.redAccent),
@@ -220,10 +252,12 @@ class _ProfileOptionTile extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 8.0),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.grey.withOpacity(0.2)),
+        side: BorderSide(
+          color: Theme.of(context).colorScheme.outline.withOpacity(0.2),
+        ),
       ),
       child: ListTile(
-        leading: Icon(icon, color: Theme.of(context).primaryColor),
+        leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
         title: Text(
           title,
           style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
