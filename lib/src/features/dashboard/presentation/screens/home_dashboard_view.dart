@@ -32,6 +32,7 @@ class HomeDashboardView extends ConsumerWidget {
 
     // Conexión con el Provider de agua
     final waterState = ref.watch(waterTrackerProvider);
+    final bool isWaterGoalReached = waterState.consumedMl >= waterState.targetMl;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20.0),
@@ -221,19 +222,25 @@ class HomeDashboardView extends ConsumerWidget {
               _MetricCard(
                 title: 'Agua',
                 value: '${waterState.consumedLitersFormatted} L',
-                subtitle: 'Meta: ${waterState.targetLitersFormatted} L (+250ml)',
-                icon: Icons.water_drop_outlined,
-                accentColor: Colors.cyan,
-                onTap: () {
-                  ref.read(waterTrackerProvider.notifier).addWater(amountMl: 250);
-                  ScaffoldMessenger.of(context).clearSnackBars();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('¡+250 ml de agua registrados! 💧'),
-                      duration: Duration(seconds: 1),
-                    ),
-                  );
-                },
+                subtitle: isWaterGoalReached
+                    ? '¡Meta alcanzada! 🎉'
+                    : 'Meta: ${waterState.targetLitersFormatted} L (+250ml)',
+                icon: isWaterGoalReached
+                    ? Icons.water_drop
+                    : Icons.water_drop_outlined,
+                accentColor: isWaterGoalReached ? Colors.teal : Colors.cyan,
+                onTap: isWaterGoalReached
+                    ? null
+                    : () {
+                        ref.read(waterTrackerProvider.notifier).addWater(amountMl: 250);
+                        ScaffoldMessenger.of(context).clearSnackBars();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('¡+250 ml de agua registrados! 💧'),
+                            duration: Duration(seconds: 1),
+                          ),
+                        );
+                      },
               ),
             ],
           ),
@@ -334,7 +341,15 @@ class _MetricCard extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: onTap == null && title == 'Agua'
+                          ? Colors.teal.shade700
+                          : Colors.grey.shade500,
+                      fontWeight: onTap == null && title == 'Agua'
+                          ? FontWeight.w600
+                          : FontWeight.normal,
+                    ),
                   ),
                 ],
               ),
